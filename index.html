@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study timer</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#102d31;color:#ecffed;font:1rem system-ui}
+main{text-align:center}h1{font-size:1.25rem}output{display:block;font:700 clamp(4rem,17vw,9rem) monospace}
+button{font:inherit;font-weight:600;margin:1rem .25rem;padding:.8rem 1.7rem;border:0;border-radius:2rem;background:#bdf690;color:#102d31;cursor:pointer}
+#reset{background:white}
+</style>
+<main>
+<h1>Study timer</h1>
+<output aria-live="off" id="clock">25:00</output>
+<button id="toggle">Start</button><button id="reset">Reset</button>
+<p role="status" id="message">One topic. 25 minutes.</p>
+</main>
+<script>
+const get = id => document.getElementById(id);
+let left = 1500000, end, timer;
+function draw() {
+  const seconds = Math.ceil(left / 1000);
+  get('clock').textContent = [Math.floor(seconds / 60), seconds % 60]
+    .map(n => String(n).padStart(2, '0')).join(':');
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  get('toggle').textContent = 'Start';
+}
+function tick() {
+  left = Math.max(0, end - Date.now());
+  draw();
+  if (!left) {
+    stop();
+    get('message').textContent = 'Time for a break!';
+  }
+}
+get('toggle').onclick = () => {
+  if (timer) { tick(); stop(); return; }
+  if (!left) left = 1500000;
+  end = Date.now() + left;
+  get('message').textContent = '';
+  get('toggle').textContent = 'Pause';
+  timer = setInterval(tick, 200);
+  tick();
+};
+get('reset').onclick = () => {
+  stop();
+  left = 1500000;
+  draw();
+  get('message').textContent = 'One topic. 25 minutes.';
+};
+</script>
+</html>
